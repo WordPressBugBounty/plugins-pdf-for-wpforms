@@ -1,5 +1,6 @@
 <?php
-if (! defined('ABSPATH')) exit; // Exit if accessed directly
+if (!defined('ABSPATH'))
+	exit; // Exit if accessed directly
 global $yeepdf_settings_wpforms;
 class Superaddons_Pdf_Creator_Wpfroms_Backend
 {
@@ -64,7 +65,7 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 	{
 		$args = array(
 			'numberposts' => -1,
-			'post_type'   => 'wpforms'
+			'post_type' => 'wpforms'
 		);
 		$wpforms = get_posts($args);
 		if ($wpforms) {
@@ -80,20 +81,25 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 	}
 	function wpforms_form_settings_pdf_single_after()
 	{
-?>
+		?>
 		<div class="wpforms-panel-field email-msg wpforms-panel-field-text pro_disable pro_disable_padding">
-			<label for="wpforms-panel-field-pdf_creator-1-yeepdf_name_number_pro" class="inline"><?php esc_attr_e("PDF Password", "pdf-for-wpforms") ?></label>
+			<label for="wpforms-panel-field-pdf_creator-1-yeepdf_name_number_pro"
+				class="inline"><?php esc_attr_e("PDF Password", "pdf-for-wpforms") ?></label>
 			<input type="text" disabled class="">
 		</div>
 		<div class="wpforms-panel-field email-msg wpforms-panel-field-text pro_disable pro_disable_padding">
-			<label for="wpforms-panel-field-pdf_creator-1-yeepdf_name_number_pro" class="inline"><?php esc_attr_e("Save PDF to Dropbox", "pdf-for-wpforms") ?></label>
+			<label for="wpforms-panel-field-pdf_creator-1-yeepdf_name_number_pro"
+				class="inline"><?php esc_attr_e("Save PDF to Dropbox", "pdf-for-wpforms") ?></label>
 			<input type="text" disabled class="">
 			<p><?php esc_html_e("Save this pdf to dropbox", "pdf-for-gravityforms"); ?> </p>
 		</div>
 		<div class="wpforms-panel-field email-msg wpforms-panel-field-checkbox pro_disable pro_disable_padding">
 			<input type="checkbox" disabled class="">
-			<label for="wpforms-panel-field-pdf_creator-1-yeepdf_name_number_pro" class="inline"><?php esc_attr_e("Conditional Logic", "pdf-for-wpforms") ?></label>
-			<p class="note"><?php esc_attr_e("allows you to enable or disable a PDF if a user responded a specific way.", "pdf-for-wpforms") ?></p>
+			<label for="wpforms-panel-field-pdf_creator-1-yeepdf_name_number_pro"
+				class="inline"><?php esc_attr_e("Conditional Logic", "pdf-for-wpforms") ?></label>
+			<p class="note">
+				<?php esc_attr_e("allows you to enable or disable a PDF if a user responded a specific way.", "pdf-for-wpforms") ?>
+			</p>
 		</div>
 		<?php
 	}
@@ -211,11 +217,11 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 								break;
 							}
 						}
-		?>
+						?>
 						<option value="<?php echo esc_attr($rs["entry_id"]) ?>">
-							<?php echo esc_html($name)  ?>
+							<?php echo esc_html($name) ?>
 						</option>
-		<?php
+						<?php
 					}
 				}
 			}
@@ -258,7 +264,7 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 		.wpforms-order-summary-item-quantity {
 		text-align: center !important;
 		}
-	<?php
+		<?php
 	}
 	public function is_pro()
 	{
@@ -299,25 +305,25 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 	function wpforms_builder_strings($strings)
 	{
 		$add = array(
-			'yeepdf_creator_delete'            => esc_html__('Are you sure you want to delete this pdf?', "pdf-for-wpforms"),
-			'yeepdf_creator_prompt'            => esc_html__('Enter a pdf name', "pdf-for-wpforms"),
-			'yeepdf_creator_ph'                => esc_html__('Eg: User pdf', "pdf-for-wpforms"),
-			'yeepdf_creator_error'             => esc_html__('You must provide a pdf name', "pdf-for-wpforms")
+			'yeepdf_creator_delete' => esc_html__('Are you sure you want to delete this pdf?', "pdf-for-wpforms"),
+			'yeepdf_creator_prompt' => esc_html__('Enter a pdf name', "pdf-for-wpforms"),
+			'yeepdf_creator_ph' => esc_html__('Eg: User pdf', "pdf-for-wpforms"),
+			'yeepdf_creator_error' => esc_html__('You must provide a pdf name', "pdf-for-wpforms")
 		);
 		return array_merge($strings, $add);
 	}
 	public function clear_empty_rules($conditionals)
 	{
-		if (empty($conditionals) || ! is_array($conditionals)) {
+		if (empty($conditionals) || !is_array($conditionals)) {
 			return [];
 		}
 		foreach ($conditionals as $group_id => $group) {
-			if (empty($group) || ! is_array($group)) {
+			if (empty($group) || !is_array($group)) {
 				unset($conditionals[$group_id]);
 				continue;
 			}
 			foreach ($group as $rule_id => $rule) {
-				if (! isset($rule['field']) || '' === $rule['field']) {
+				if (!isset($rule['field']) || '' === $rule['field']) {
 					unset($conditionals[$group_id][$rule_id]);
 				}
 			}
@@ -341,14 +347,14 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 		if (empty($conditionals)) {
 			return $process;
 		}
-		$type    = $settings['yeepdf_creator'][$id]['conditional_type'];
+		$type = $settings['yeepdf_creator'][$id]['conditional_type'];
 		if (function_exists("wpforms_conditional_logic")) {
 			$process = wpforms_conditional_logic()->process($fields, $form_data, $conditionals);
 		}
 		if ('stop' === $type) {
-			$process = ! $process;
+			$process = !$process;
 		}
-		if (! $process) {
+		if (!$process) {
 		}
 		return $process;
 	}
@@ -359,20 +365,21 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 		$url_re = get_admin_url() . "admin.php?page=wpforms-entries&view=details&entry_id=" . $entry->entry_id . "&action=regenerate_pdf";
 		$url_re = wp_nonce_url($url_re, 'regenerate_pdf');
 		$action_links["pdf_recreate"] = array(
-			'url'   => $url_re,
-			'icon'   => 'dashicons-media-text',
-			'label' =>  esc_html__("Re-generate PDF", "pdf-for-wpforms"),
+			'url' => $url_re,
+			'icon' => 'dashicons-media-text',
+			'label' => esc_html__("Re-generate PDF", "pdf-for-wpforms"),
 		);
 		if (isset($datas[0]->data)) {
 			$path_main = json_decode($datas[0]->data, true);
 			if (count($path_main) > 0) {
 				$i = 1;
 				foreach ($path_main as $url) {
+					$pdf_name = pathinfo(wp_basename(parse_url($url, PHP_URL_PATH)), PATHINFO_FILENAME);
 					$action_links["pdf" . $i] = array(
-						'url'   => $url,
+						'url' => $url,
 						'target' => 'blank',
-						'icon'   => 'dashicons-media-text',
-						'label' =>  esc_html__("Download PDF", "pdf-for-wpforms") . " " . $i,
+						'icon' => 'dashicons-media-text',
+						'label' => !empty($pdf_name) ? esc_html($pdf_name . ".pdf") : esc_html__("Download PDF", "pdf-for-wpforms") . " " . $i,
 					);
 					$i++;
 				}
@@ -399,11 +406,11 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 			return;
 		}
 		// Security check.
-		if (empty($_GET['_wpnonce']) || ! wp_verify_nonce(sanitize_key($_GET['_wpnonce']), 'regenerate_pdf')) {
+		if (empty($_GET['_wpnonce']) || !wp_verify_nonce(sanitize_key($_GET['_wpnonce']), 'regenerate_pdf')) {
 			return;
 		}
 		if ($this->is_pro()) {
-			$fields    = wpforms_decode($wpforms->entry->fields);
+			$fields = wpforms_decode($wpforms->entry->fields);
 			$entry = (array) wpforms()->entry->get($wpforms->entry->entry_id);
 			$form_data = wpforms_decode($wpforms->form->post_content);
 			$entry_id = $wpforms->entry->entry_id;
@@ -508,7 +515,7 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 		$form_data["cover_r_to_br"] = true;
 		$attachments_notifications = $this->attachments_notifications;
 		$attachments = array();
-		$upload_dir   = wp_upload_dir();
+		$upload_dir = wp_upload_dir();
 		$form_settings = $form_data["settings"];
 		//cập nhật settings mới
 		if (!isset($form_settings["yeepdf_creator_enable"])) {
@@ -524,7 +531,7 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 		if (isset($form_settings["yeepdf_creator_enable"]) && $form_settings["yeepdf_creator_enable"] == 1) {
 			$pdfs = $form_settings["yeepdf_creator"];
 			$data_entry = array();
-			foreach ($entry  as $k => $v) {
+			foreach ($entry as $k => $v) {
 				if ($k == "fields") {
 					foreach ($v as $key => $vl) {
 						if (is_array($vl)) {
@@ -647,10 +654,10 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 				wpforms()->entry_meta->add(
 					[
 						'entry_id' => absint($entry_id),
-						'form_id'  => absint($form_id),
-						'user_id'  => get_current_user_id(),
-						'type'     => 'pdf_link',
-						'data'     => json_encode($attachments),
+						'form_id' => absint($form_id),
+						'user_id' => get_current_user_id(),
+						'type' => 'pdf_link',
+						'data' => json_encode($attachments),
 					],
 					'entry_meta'
 				);
@@ -662,12 +669,12 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 	{
 		$attachments = array();
 		$attachments_notifications = $this->attachments_notifications;
-		if (! isset($email_obj->form_data, $email_obj->notification_id, $email_obj->fields)) {
+		if (!isset($email_obj->form_data, $email_obj->notification_id, $email_obj->fields)) {
 			return $email;
 		}
-		$form_data       = $email_obj->form_data;
+		$form_data = $email_obj->form_data;
 		$notification_id = $email_obj->notification_id;
-		$entry_fields    = $email_obj->fields;
+		$entry_fields = $email_obj->fields;
 		if (array_key_exists($notification_id, $attachments_notifications)) {
 			$link_wp = get_option("yeepdf_download_wpforms");
 			$email['message'] = str_replace("[yeepdf_download_wpforms]", $link_wp, $email["message"]);
@@ -688,17 +695,17 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 	}
 	function add_tab_settings($settings)
 	{
-	?>
+		?>
 		<div class="wpforms-panel-content-section wpforms-panel-content-section-yeepdf_creator" data-panel="yeepdf_creator">
 			<?php $this->form_settings_pdf_creator($settings) ?>
 		</div>
-	<?php
+		<?php
 	}
 	public function form_settings_pdf_creator($settings)
 	{
 		$form_id = $settings->form->ID;
-		$form_settings = ! empty($settings->form_data['settings']) ? $settings->form_data['settings'] : [];
-		$form_data = ! empty($settings->form_data) ? $settings->form_data : [];
+		$form_settings = !empty($settings->form_data['settings']) ? $settings->form_data['settings'] : [];
+		$form_data = !empty($settings->form_data) ? $settings->form_data : [];
 		//nếu không tồn tại settings mới thì lấy settings củ
 		if (!isset($form_settings['yeepdf_creator_enable'])) {
 			if (isset($form_settings['pdf_creator_enable'])) {
@@ -714,20 +721,21 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 		$pdfs = is_array($form_settings) && isset($form_settings['yeepdf_creator']) ? $form_settings['yeepdf_creator'] : [];
 		if (empty($pdfs)) {
 			$next_id = 2;
-			$pdfs[1]['template_id']    = ! empty($form_settings['yeepdf_creator_template_id']) ? $form_settings['yeepdf_creator_template_id'] : '';
-			$pdfs[1]['name']        = ! empty($form_settings['yeepdf_creator_name']) ? $form_settings['yeepdf_creator_name'] : '';
-			$pdfs[1]['password']        = ! empty($form_settings['yeepdf_creator_password']) ? $form_settings['yeepdf_creator_password'] : '';
+			$pdfs[1]['template_id'] = !empty($form_settings['yeepdf_creator_template_id']) ? $form_settings['yeepdf_creator_template_id'] : '';
+			$pdfs[1]['name'] = !empty($form_settings['yeepdf_creator_name']) ? $form_settings['yeepdf_creator_name'] : '';
+			$pdfs[1]['password'] = !empty($form_settings['yeepdf_creator_password']) ? $form_settings['yeepdf_creator_password'] : '';
 		} else {
 			$next_id = max(array_keys($pdfs)) + 1;
 		}
 		$default_pdfs_key = min(array_keys($pdfs));
 		$hidden = empty($form_settings['yeepdf_creator_enable']) ? 'hidden' : '';
-	?>
+		?>
 		<div class="wpforms-panel-content-section-title">
 			<span id="wpforms-builder-settings-yeepdf_creator-title">
 				<?php esc_html_e('PDF', "pdf-for-wpforms") ?>
 			</span>
-			<button class="wpforms-yeepdf_creator-add wpforms-builder-settings-block-add" data-block-type="yeepdf_creator" data-next-id="<?php echo absint($next_id) ?>"><?php esc_html_e("Add New PDF", "pdf-for-wpforms") ?></button>
+			<button class="wpforms-yeepdf_creator-add wpforms-builder-settings-block-add" data-block-type="yeepdf_creator"
+				data-next-id="<?php echo absint($next_id) ?>"><?php esc_html_e("Add New PDF", "pdf-for-wpforms") ?></button>
 		</div>
 		<?php
 		wpforms_panel_field(
@@ -758,12 +766,12 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 			$notifications_datas[1]['name'] = "Default";
 		}
 		foreach ($pdfs as $id => $pdf) {
-			$name          = ! empty($pdf['name']) ? $pdf['name'] : esc_html__('Default PDF', "pdf-for-wpforms");
-			$closed_state  = '';
-			$toggle_state  = '<i class="fa fa-chevron-circle-up"></i>';
+			$name = !empty($pdf['name']) ? $pdf['name'] : esc_html__('Default PDF', "pdf-for-wpforms");
+			$closed_state = '';
+			$toggle_state = '<i class="fa fa-chevron-circle-up"></i>';
 			$block_classes = 'wpforms-yeepdf_creator wpforms-builder-settings-block ' . $hidden;
 			$from_name_after = apply_filters('wpforms_builder_yeepdf_creator_from_name_after', '', $settings->form_data, $id);
-			if (! empty($settings->form_data['id']) && 'closed' === wpforms_builder_settings_block_get_state($settings->form_data['id'], $id, 'yeepdf_creator')) {
+			if (!empty($settings->form_data['id']) && 'closed' === wpforms_builder_settings_block_get_state($settings->form_data['id'], $id, 'yeepdf_creator')) {
 				$closed_state = 'style="display:none"';
 				$toggle_state = '<i class="fa fa-chevron-circle-down"></i>';
 			}
@@ -771,16 +779,20 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 				$block_classes .= ' wpforms-builder-settings-block-default';
 			}
 			do_action('wpforms_form_settings_yeepdf_creator_single_before', $settings, $id);
-		?>
-			<div class="<?php echo esc_attr($block_classes); ?>" data-block-type="yeepdf_creator" data-block-id="<?php echo absint($id); ?>">
+			?>
+			<div class="<?php echo esc_attr($block_classes); ?>" data-block-type="yeepdf_creator"
+				data-block-id="<?php echo absint($id); ?>">
 				<div class="wpforms-builder-settings-block-header">
 					<div class="wpforms-builder-settings-block-actions">
 						<?php do_action('wpforms_form_settings_yeepdf_creator_single_action', $id, $pdf, $settings); ?>
-						<button class="wpforms-builder-settings-block-clone" title="<?php esc_attr_e('Clone', "pdf-for-wpforms"); ?>"><i class="fa fa-copy"></i></button><!--
-						--><button class="wpforms-builder-settings-block-delete" title="<?php esc_attr_e('Delete', "pdf-for-wpforms"); ?>"><i class="fa fa-trash-o"></i></button><!--
-						--><button class="wpforms-builder-settings-block-toggle" title="<?php esc_attr_e('Open / Close', "pdf-for-wpforms"); ?>">
+						<button class="wpforms-builder-settings-block-clone"
+							title="<?php esc_attr_e('Clone', "pdf-for-wpforms"); ?>"><i class="fa fa-copy"></i></button><!--
+						--><button class="wpforms-builder-settings-block-delete"
+							title="<?php esc_attr_e('Delete', "pdf-for-wpforms"); ?>"><i class="fa fa-trash-o"></i></button><!--
+						--><button class="wpforms-builder-settings-block-toggle"
+							title="<?php esc_attr_e('Open / Close', "pdf-for-wpforms"); ?>">
 							<?php echo $toggle_state; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped 
-							?>
+										?>
 						</button>
 					</div>
 					<div class="wpforms-builder-settings-block-name-holder">
@@ -788,9 +800,11 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 							<?php echo esc_html($name); ?>
 						</span>
 						<div class="wpforms-builder-settings-block-name-edit">
-							<input type="text" name="settings[yeepdf_creator][<?php echo absint($id); ?>][name]" value="<?php echo esc_attr($name); ?>">
+							<input type="text" name="settings[yeepdf_creator][<?php echo absint($id); ?>][name]"
+								value="<?php echo esc_attr($name); ?>">
 						</div>
-						<button class="wpforms-builder-settings-block-edit" title="<?php esc_attr_e('Edit', "pdf-for-wpforms"); ?>"><i class="fa fa-pencil"></i></button>
+						<button class="wpforms-builder-settings-block-edit"
+							title="<?php esc_attr_e('Edit', "pdf-for-wpforms"); ?>"><i class="fa fa-pencil"></i></button>
 					</div>
 				</div>
 				<div class="wpforms-builder-settings-block-content" <?php echo $closed_state; ?>>
@@ -804,10 +818,10 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 						$form_data,
 						esc_html__('Choose template', "pdf-for-wpforms"),
 						[
-							'options'    => $list_templates,
-							'parent'     => 'settings',
+							'options' => $list_templates,
+							'parent' => 'settings',
 							'subsection' => $id,
-							'input_id'   => 'wpforms-panel-field-pdf-1-' . $id,
+							'input_id' => 'wpforms-panel-field-pdf-1-' . $id,
 							'input_class' => 'wpforms-panel-field-pdf-1',
 							'class' => 'gform-kitchen-sink-template_id ' . $class_logic_type_id,
 						]
@@ -830,8 +844,8 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 							$form_data,
 							esc_html($notification_name),
 							[
-								'tooltip'    => esc_html__("Send the PDF as an email attachment for the selected notifications.", "pdf-for-wpforms"),
-								'parent'     => 'settings',
+								'tooltip' => esc_html__("Send the PDF as an email attachment for the selected notifications.", "pdf-for-wpforms"),
+								'parent' => 'settings',
 								'subsection' => $id,
 							]
 						);
@@ -843,22 +857,22 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 						$form_data,
 						esc_html__('PDF Template Custom Name', "pdf-for-wpforms"),
 						[
-							'rows'       => 6,
-							'default'    => "",
-							'smarttags'  => [
+							'rows' => 6,
+							'default' => "",
+							'smarttags' => [
 								'type' => 'all',
 							],
-							'parent'     => 'settings',
+							'parent' => 'settings',
 							'subsection' => $id,
-							'class'      => 'email-msg',
-							'after'      => '<p class="note">{name}.pdf</p>',
+							'class' => 'email-msg',
+							'after' => '<p class="note">{name}.pdf</p>',
 						]
 					);
 					do_action('wpforms_form_settings_pdf_single_after', $settings, $id);
 					?>
 				</div><!-- /.wpforms-builder-settings-block-content -->
 			</div><!-- /.wpforms-builder-settings-block -->
-		<?php
+			<?php
 		}
 	}
 	function wpforms_process_smart_tags(
@@ -898,21 +912,22 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 				<?php
 				$args = array(
 					'numberposts' => -1,
-					'post_type'   => 'wpforms'
+					'post_type' => 'wpforms'
 				);
 				$wpforms = get_posts($args);
 				if ($wpforms) {
 					foreach ($wpforms as $post) {
 						$form_id = $post->ID;
 						$form_title = $post->post_title;
-				?>
-						<option <?php selected($data, $form_id) ?> value="<?php echo esc_attr($form_id) ?>"><?php echo esc_html($form_title) ?></option>
-					<?php
+						?>
+						<option <?php selected($data, $form_id) ?> value="<?php echo esc_attr($form_id) ?>">
+							<?php echo esc_html($form_title) ?></option>
+						<?php
 					}
 				} else {
 					?>
 					<option value='0'><?php esc_html_e("Create a form", "pdf-for-wpforms") ?></option>
-				<?php
+					<?php
 				}
 				?>
 			</select>
@@ -945,11 +960,11 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 								if ($rs["entry_id"] == $id_entry) {
 									$check = 'selected';
 								}
-				?>
+								?>
 								<option <?php echo esc_attr($check) ?> value="<?php echo esc_attr($rs["entry_id"]) ?>">
-									<?php echo esc_html($name)  ?>
+									<?php echo esc_html($name) ?>
 								</option>
-				<?php
+								<?php
 							}
 						}
 					}
@@ -957,7 +972,7 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 				?>
 			</select>
 		</div>
-<?php
+		<?php
 	}
 	function save_metabox($post_id, $post)
 	{
@@ -989,17 +1004,17 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 					return $shortcode;
 				}
 				// Pull and format the form data out of the form object.
-				$form_data = ! empty($form->post_content) ? wpforms_decode($form->post_content) : '';
+				$form_data = !empty($form->post_content) ? wpforms_decode($form->post_content) : '';
 				// Setup the form fields.
-				$form_fields = ! empty($form_data['fields']) && is_array($form_data['fields']) ? $form_data['fields'] : [];
+				$form_fields = !empty($form_data['fields']) && is_array($form_data['fields']) ? $form_data['fields'] : [];
 				if (is_array($form_fields)) {
 					foreach ($form_fields as $id => $datas) {
 						$label = $id;
-						if (! empty($datas["label"])) {
+						if (!empty($datas["label"])) {
 							$label = $datas["label"];
-						} elseif (! empty($datas["name"])) {
+						} elseif (!empty($datas["name"])) {
 							$label = $datas["name"];
-						} elseif (! empty($datas["type"])) {
+						} elseif (!empty($datas["type"])) {
 							$label = ucfirst($datas["type"]) . " #" . $id;
 						}
 						$inner_shortcode["{field_id='" . $id . "'}"] = $label;
@@ -1014,18 +1029,18 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 	function add_all_fields($message, $form_data, $fields, $entry_id)
 	{
 		$pattern = '/\{(all_fields(_full)?)([^}]*)\}/i';
-		if (! preg_match($pattern, $message)) {
+		if (!preg_match($pattern, $message)) {
 			return $message;
 		}
 
-		$message = preg_replace_callback($pattern, function($matches) {
+		$message = preg_replace_callback($pattern, function ($matches) {
 			$tag = strtolower($matches[1]);
 			$attrs_str = $matches[3] ?? '';
 			$is_full = ($tag === 'all_fields_full');
 
 			$allowed_ids = [];
 			$excluded_ids = [];
-			if (! empty($attrs_str)) {
+			if (!empty($attrs_str)) {
 				if (preg_match('/(?:fields|include)\s*=\s*["\']([^"\']+)["\']/i', $attrs_str, $m)) {
 					$allowed_ids = array_map('trim', explode(',', $m[1]));
 				}
@@ -1094,24 +1109,24 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 			$default_other_fields,
 			$this
 		);
-		if (empty($this->form_data['fields']) || ! is_array($this->form_data['fields'])) {
+		if (empty($this->form_data['fields']) || !is_array($this->form_data['fields'])) {
 			return '';
 		}
 		foreach ($this->form_data['fields'] as $field_id => $field) {
-			if (! empty($allowed_ids) && ! in_array((string) $field_id, $allowed_ids, true)) {
+			if (!empty($allowed_ids) && !in_array((string) $field_id, $allowed_ids, true)) {
 				continue;
 			}
-			if (! empty($excluded_ids) && in_array((string) $field_id, $excluded_ids, true)) {
+			if (!empty($excluded_ids) && in_array((string) $field_id, $excluded_ids, true)) {
 				continue;
 			}
 
-			$field_type = ! empty($field['type']) ? $field['type'] : '';
+			$field_type = !empty($field['type']) ? $field['type'] : '';
 			$is_special_field = false;
 
 			// Check if the field is empty in $this->fields.
 			if (empty($this->fields[$field_id])) {
 				// Check if the field type is in $other_fields, otherwise skip.
-				if (empty($other_fields) || ! in_array($field_type, $other_fields, true)) {
+				if (empty($other_fields) || !in_array($field_type, $other_fields, true)) {
 					continue;
 				}
 				// Handle specific field types.
@@ -1119,18 +1134,18 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 				$is_special_field = true;
 			} else {
 				// Handle fields that are not empty in $this->fields.
-				if (! $show_empty_fields && (! isset($this->fields[$field_id]['value']) || (string) $this->fields[$field_id]['value'] === '')) {
+				if (!$show_empty_fields && (!isset($this->fields[$field_id]['value']) || (string) $this->fields[$field_id]['value'] === '')) {
 					continue;
 				}
 				$field_name = isset($this->fields[$field_id]['name']) ? $this->fields[$field_id]['name'] : '';
-				$field_val  = empty($this->fields[$field_id]['value']) && ! is_numeric($this->fields[$field_id]['value']) ? '<em>' . esc_html__('(empty)', 'wpforms-lite') . '</em>' : $this->fields[$field_id]['value'];
+				$field_val = empty($this->fields[$field_id]['value']) && !is_numeric($this->fields[$field_id]['value']) ? '<em>' . esc_html__('(empty)', 'wpforms-lite') . '</em>' : $this->fields[$field_id]['value'];
 			}
 
 			// Render special non-input fields
 			if ($is_special_field) {
 				if (in_array($field_type, ['html', 'content'], true)) {
 					$message .= '<tr style="padding: 0px; vertical-align: top;">';
-					if (! empty($field['name']) && $field['name'] !== esc_html__('HTML / Code Block', 'wpforms-lite')) {
+					if (!empty($field['name']) && $field['name'] !== esc_html__('HTML / Code Block', 'wpforms-lite')) {
 						$message .= '<td style="overflow-wrap: break-word; vertical-align: top; font-weight: normal; padding: 25px 10px 25px 0px; margin: 0px; font-size: 15px; color: rgb(51, 51, 51); border-bottom: 1px solid rgb(226, 226, 226); min-width: 113px; line-height: 22px; border-collapse: collapse;">
                         <strong style="margin-bottom: 0px;">' . esc_html($field['name']) . '</strong>
                     </td>';
@@ -1144,7 +1159,7 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 
 				if (in_array($field_type, ['divider', 'pagebreak'], true)) {
 					$message .= '<tr style="padding: 0px; vertical-align: top;">';
-					$message .= '<td colspan="2" style="text-align: center; overflow-wrap: break-word; font-weight: bold; padding: 15px 0px; margin: 0px; font-size: 15px; color: rgb(51, 51, 51); border-bottom: 1px solid rgb(226, 226, 226); line-height: 20px; border-collapse: collapse;">' . $field_name . (! empty($field_val) ? '<div style="font-weight:normal;font-size:13px;color:#777;margin-top:5px;">' . $field_val . '</div>' : '') . '</td>';
+					$message .= '<td colspan="2" style="text-align: center; overflow-wrap: break-word; font-weight: bold; padding: 15px 0px; margin: 0px; font-size: 15px; color: rgb(51, 51, 51); border-bottom: 1px solid rgb(226, 226, 226); line-height: 20px; border-collapse: collapse;">' . $field_name . (!empty($field_val) ? '<div style="font-weight:normal;font-size:13px;color:#777;margin-top:5px;">' . $field_val . '</div>' : '') . '</td>';
 					$message .= '</tr>';
 					continue;
 				}
@@ -1184,19 +1199,19 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 	public function process_special_field_values($field)
 	{ // phpcs:ignore Generic.Metrics.CyclomaticComplexity
 		$field_name = null;
-		$field_val  = null;
+		$field_val = null;
 		// Use a switch-case statement to handle specific field types.
 		switch ($field['type']) {
 			case 'divider':
-				$field_name = ! empty($field['label']) ? str_repeat('&mdash;', 3) . ' ' . $field['label'] . ' ' . str_repeat('&mdash;', 3) : null;
-				$field_val  = ! empty($field['description']) ? $field['description'] : '';
+				$field_name = !empty($field['label']) ? str_repeat('&mdash;', 3) . ' ' . $field['label'] . ' ' . str_repeat('&mdash;', 3) : null;
+				$field_val = !empty($field['description']) ? $field['description'] : '';
 				break;
 			case 'pagebreak':
 				// Skip if position is 'bottom'.
-				if (! empty($field['position']) && $field['position'] === 'bottom') {
+				if (!empty($field['position']) && $field['position'] === 'bottom') {
 					break;
 				}
-				$title      = ! empty($field['title']) ? $field['title'] : esc_html__('Page Break', 'wpforms-lite');
+				$title = !empty($field['title']) ? $field['title'] : esc_html__('Page Break', 'wpforms-lite');
 				$field_name = str_repeat('&mdash;', 6) . ' ' . $title . ' ' . str_repeat('&mdash;', 6);
 				break;
 			case 'html':
@@ -1204,8 +1219,8 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 				if ($this->is_field_conditionally_hidden($field['id'])) {
 					break;
 				}
-				$field_name = ! empty($field['name']) ? $field['name'] : esc_html__('HTML / Code Block', 'wpforms-lite');
-				$field_val  = $field['code'];
+				$field_name = !empty($field['name']) ? $field['name'] : esc_html__('HTML / Code Block', 'wpforms-lite');
+				$field_val = $field['code'];
 				break;
 			case 'content':
 				// Skip if the field is conditionally hidden.
@@ -1213,18 +1228,18 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 					break;
 				}
 				$field_name = esc_html__('Content', 'wpforms-lite');
-				$field_val  = $field['content'];
+				$field_val = $field['content'];
 				break;
 			default:
 				$field_name = '';
-				$field_val  = '';
+				$field_val = '';
 				break;
 		}
 		return [$field_name, $field_val];
 	}
 	public function is_field_conditionally_hidden($field_id)
 	{
-		return ! empty($this->form_data['fields'][$field_id]['conditionals']) && ! wpforms_conditional_logic_fields()->field_is_visible($this->form_data, $field_id);
+		return !empty($this->form_data['fields'][$field_id]['conditionals']) && !wpforms_conditional_logic_fields()->field_is_visible($this->form_data, $field_id);
 	}
 	public function wrap_content_with_table_row($content, $form_data, $fields, $entry_id)
 	{ // phpcs:ignore Generic.Metrics.CyclomaticComplexity.TooHigh
@@ -1236,7 +1251,7 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 		$processed_content = $this->process_tag($content, $form_data, $fields, $entry_id);
 		// If the content doesn't contain any smart tags, wrap it in a table row, and return early.
 		// Don't go beyond this point if the content doesn't contain any smart tags.
-		if (! preg_match('/{\w+}/', $processed_content)) {
+		if (!preg_match('/{\w+}/', $processed_content)) {
 			//return '<tr class="smart-tag"><td class="field-name field-value" colspan="2">' . $processed_content . '</td></tr>';
 			return $processed_content;
 		}
@@ -1250,7 +1265,7 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 			$trimmed_line = $this->process_tag(trim($line), $form_data, $fields, $entry_id);
 			// Extract tags at the beginning of the line.
 			preg_match('/^(?:\{[^}]+}\s*)+/i', $trimmed_line, $before_line_tags);
-			if (! empty($before_line_tags[0])) {
+			if (!empty($before_line_tags[0])) {
 				// Include the extracted tags at the beginning to the modified content.
 				$modified_content .= trim($before_line_tags[0]);
 				// Remove the extracted tags from the trimmed line.
@@ -1260,12 +1275,12 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 			preg_match_all('/\{([^}]+)}/i', $trimmed_line, $after_line_tags);
 			// Remove the smart tags from the content.
 			$content_without_smart_tags = str_replace($after_line_tags[0], '', $trimmed_line);
-			if (! empty($content_without_smart_tags)) {
+			if (!empty($content_without_smart_tags)) {
 				// Wrap the content without the smart tags in a new table row.
 				//$modified_content .= '<tr class="smart-tag"><td class="field-name field-value" colspan="2">' . $content_without_smart_tags . '</td></tr>';
 				$modified_content .= $content_without_smart_tags;
 			}
-			if (! empty($after_line_tags[0])) {
+			if (!empty($after_line_tags[0])) {
 				// Move all smart tags to the end of the line after the closing </tr> tag.
 				$modified_content .= implode(' ', $after_line_tags[0]);
 			}
