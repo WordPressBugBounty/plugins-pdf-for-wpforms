@@ -302,6 +302,22 @@ class HtmlDocument
 					ENT_QUOTES | ENT_HTML5,
 					$this->_target_charset
 				);
+				// Security: makeup()/outertext print text nodes as-is, so decoded text such
+				// as "&lt;span style=...&gt;" from submitted data would come back out as a
+				// live tag (and mPDF markup) when the document is serialized again. Re-encode
+				// the HTML special characters of real text nodes; what is displayed is the
+				// same (double_encode=true keeps it stable across repeated parses).
+				// Comments/CDATA and <style>/<script> contents are left untouched.
+				if ($node->nodetype === HtmlNode::HDOM_TYPE_TEXT
+					&& !($node->parent && in_array(strtolower((string) $node->parent->tag), array('style', 'script'), true))
+				) {
+					$node->_[HtmlNode::HDOM_INFO_TEXT] = htmlspecialchars(
+						$node->_[HtmlNode::HDOM_INFO_TEXT],
+						ENT_NOQUOTES | ENT_SUBSTITUTE,
+						$this->_target_charset,
+						true
+					);
+				}
 			}
 			if (isset($node->_[HtmlNode::HDOM_INFO_INNER])) {
 				$node->_[HtmlNode::HDOM_INFO_INNER] = html_entity_decode(
@@ -309,6 +325,19 @@ class HtmlDocument
 					ENT_QUOTES | ENT_HTML5,
 					$this->_target_charset
 				);
+				// Security: for an element, INNER holds the text right after its opening tag
+				// and is printed as-is, exactly like a text node. Re-encode it the same way
+				// (not for comments, CDATA, <style> or <script>, whose content is raw).
+				if ($node->nodetype === HtmlNode::HDOM_TYPE_ELEMENT
+					&& !in_array(strtolower((string) $node->tag), array('style', 'script'), true)
+				) {
+					$node->_[HtmlNode::HDOM_INFO_INNER] = htmlspecialchars(
+						$node->_[HtmlNode::HDOM_INFO_INNER],
+						ENT_NOQUOTES | ENT_SUBSTITUTE,
+						$this->_target_charset,
+						true
+					);
+				}
 			}
 			if (isset($node->attr) && is_array($node->attr)) {
 				foreach ($node->attr as $a => $v) {

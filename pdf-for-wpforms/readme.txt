@@ -3,7 +3,7 @@ Contributors: addonsorg
 Tags: form pdf, WPForms pdf,contact form pdf, pdf contact form, pdf WPForms
 Requires at least: 2.0
 Tested up to: 7.1
-Stable tag: 7.2.0
+Stable tag: 7.2.1
 Requires PHP: 7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -173,6 +173,11 @@ Yes. You can generate multiple PDF documents from a single WPForms submission us
 Document include in plugin
 
 == Changelog ==
+= 7.2.1 =
+- Security: Fixed an unauthenticated PHP object injection that let a form submitter delete arbitrary files on the server (e.g. wp-config.php) through the generated PDF. Submitted field values can no longer re-materialise into mPDF object markup or live HTML, and mPDF's internal object unserialization is restricted so no injected class can be instantiated (same hardening as PDF Invoice for WooCommerce 7.2.1).
+- Security: The [yeepdf_images] shortcode now escapes the image URL and only accepts a numeric or "auto" size, so a submitted value cannot break out of the <img> tag.
+- Security: PDF-to-image conversion no longer fetches arbitrary remote URLs from submitted data (server-side request forgery); only this site's own files are fetched, via wp_safe_remote_get().
+
 = 7.2.0 =
 - Added: {all_fields_full}, html, content filed
 

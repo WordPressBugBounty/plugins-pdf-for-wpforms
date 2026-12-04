@@ -1138,7 +1138,10 @@ class Superaddons_Pdf_Creator_Wpfroms_Backend
 					continue;
 				}
 				$field_name = isset($this->fields[$field_id]['name']) ? $this->fields[$field_id]['name'] : '';
-				$field_val = empty($this->fields[$field_id]['value']) && !is_numeric($this->fields[$field_id]['value']) ? '<em>' . esc_html__('(empty)', 'wpforms-lite') . '</em>' : $this->fields[$field_id]['value'];
+				// Security: the submitted value is plain text for a normal input field.
+				// Escape it before it goes into the PDF HTML so a visitor cannot inject
+				// markup, shortcodes such as [yeepdf_images], or the mPDF object marker.
+				$field_val = empty($this->fields[$field_id]['value']) && !is_numeric($this->fields[$field_id]['value']) ? '<em>' . esc_html__('(empty)', 'wpforms-lite') . '</em>' : esc_html($this->fields[$field_id]['value']);
 			}
 
 			// Render special non-input fields

@@ -9102,7 +9102,12 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 			$sp[$v[0]] = trim($v[1], Mpdf::OBJECT_IDENTIFIER);
 		}
 
-		return (unserialize($sp['objattr']));
+		// Security: objattr is always a plain array written by mPDF itself (see the
+		// serialize() calls for type=image/listmarker/textarea/...). Forbidding classes
+		// turns any injected serialized object into __PHP_Incomplete_Class, so a crafted
+		// value reaching this point (e.g. via user-controlled HTML) cannot build a POP
+		// gadget chain.
+		return (unserialize($sp['objattr'], array('allowed_classes' => false)));
 	}
 
 	function inlineObject($type, $x, $y, $objattr, $Lmargin, $widthUsed, $maxWidth, $lineHeight, $paint = false, $is_table = false)
@@ -13637,7 +13642,8 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 						$this->OTLdata = [];
 					} // TEXTAREA
 					else {
-						$objattr = unserialize($this->specialcontent);
+						// Security: specialcontent is always an array serialized by Tag\TextArea.
+						$objattr = unserialize($this->specialcontent, array('allowed_classes' => false));
 						$objattr['text'] = $e;
 						$objattr['OTLdata'] = $this->OTLdata;
 						$this->OTLdata = [];

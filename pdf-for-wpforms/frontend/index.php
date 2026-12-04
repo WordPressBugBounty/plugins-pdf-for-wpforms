@@ -30,17 +30,17 @@ class Yeepdf_Create_PDF
 			$message = $data_send_settings_download['html'];
 			if (preg_match_all('/\[yeepdf_images(?:\s+width="([^"]+)")?(?:\s+height="([^"]+)")?\](.*?)\[\/yeepdf_images\]/s', $message, $matches, PREG_SET_ORDER)) {
 				foreach ($matches as $match) {
-					$width  = !empty($match[1]) ? trim($match[1]) : "auto";
-					$height = !empty($match[2]) ? trim($match[2]) : "auto";
-					if (is_numeric($height)) $height .= "px";
-					if (is_numeric($width))  $width  .= "px";
+					// Only accept a numeric size (rendered in px) or "auto"; anything else
+					// (e.g. a value with a quote, used to break out of the attribute) → auto.
+					$width  = (!empty($match[1]) && is_numeric(trim($match[1]))) ? (trim($match[1]) . "px") : "auto";
+					$height = (!empty($match[2]) && is_numeric(trim($match[2]))) ? (trim($match[2]) . "px") : "auto";
 					$imageUrls = preg_split('/\s+|<br\s*\/?>|,/', trim($match[3]));
 					$imageUrls = array_filter($imageUrls);
 					$imagesHtml = "";
 					foreach ($imageUrls as $url) {
-						$url = trim($url);
+						$url = esc_url(trim($url));
 						if (!empty($url)) {
-							$imagesHtml .= "<img src='$url' width='$width' height='$height' > ";
+							$imagesHtml .= "<img src='" . esc_attr($url) . "' width='" . esc_attr($width) . "' height='" . esc_attr($height) . "' > ";
 						}
 					}
 					$message = str_replace($match[0], $imagesHtml, $message);
@@ -68,6 +68,31 @@ class Yeepdf_Create_PDF
 		));
 		$result = str_replace('"', "'", $result);
 		return $result;
+	}
+	/**
+	 * Remove mPDF's internal object marker (Mpdf::OBJECT_IDENTIFIER, the bytes BB A4 AC,
+	 * i.e. the characters U+00BB U+00A4 U+00AC) from HTML before it reaches mPDF.
+	 *
+	 * mPDF treats text that starts with this marker as a serialized internal object
+	 * ("type=...,objattr=..."). It must never come from document content: a submitted
+	 * value written as the characters or as entities (&#187;&#164;&#172;, &raquo;...)
+	 * turns back into the raw marker once mPDF decodes entities and, for a core font,
+	 * converts UTF-8 to cp1252. Template HTML never legitimately contains this
+	 * three-character sequence.
+	 */
+	public static function strip_mpdf_object_marker($html)
+	{
+		$html = (string) $html;
+		$amp  = '&(?:amp;)*';
+		$c1 = '(?:\\xC2\\xBB|\\xBB|' . $amp . '(?:raquo|#0*187|#x0*bb);)';
+		$c2 = '(?:\\xC2\\xA4|\\xA4|' . $amp . '(?:curren|#0*164|#x0*a4);)';
+		$c3 = '(?:\\xC2\\xAC|\\xAC|' . $amp . '(?:not|#0*172|#x0*ac);)';
+		$pattern = '/' . $c1 . $c2 . $c3 . '/i';
+		do {
+			$previous = $html;
+			$html = preg_replace($pattern, '', $html);
+		} while ($html !== null && $html !== $previous);
+		return $html === null ? '' : $html;
 	}
 	function load_custom_template_woo()
 	{
@@ -373,6 +398,8 @@ class Yeepdf_Create_PDF
 		if ($data_attrs["html"] != "") {
 			$html = preg_replace('/<img(?![^>]*src\s*=\s*["\'][^"\']+["\'])[^>]*>/i', '', $html);
 		}
+		// Security: never let document HTML carry mPDF's internal object marker.
+		$html = self::strip_mpdf_object_marker($html);
 		switch ($data_attrs["type"]) {
 			case "download":
 				$mpdf->WriteHTML($html);
@@ -624,13 +651,21 @@ class Yeepdf_Create_PDF
 		}
 
 		if (empty($pdf_path) || !file_exists($pdf_path)) {
-			if (strpos($pdf_url_or_path, 'http') === 0) {
-				if (!function_exists('download_url')) {
-					require_once ABSPATH . 'wp-admin/includes/file.php';
-				}
-				$temp_pdf = download_url($pdf_url_or_path);
-				if (!is_wp_error($temp_pdf)) {
-					$pdf_path = $temp_pdf;
+			// Security: only fetch URLs that belong to this site (the uploads/same-host
+			// cases resolved to a local path above). Never fetch an arbitrary remote host
+			// supplied in a submitted [yeepdf_images] value — that is a server-side request
+			// forgery primitive. wp_safe_remote_get() also refuses internal/private hosts.
+			$parsed_pdf  = wp_parse_url($pdf_url_or_path);
+			$parsed_site = wp_parse_url(site_url());
+			$same_host   = isset($parsed_pdf['host'], $parsed_site['host']) && strcasecmp($parsed_pdf['host'], $parsed_site['host']) === 0;
+			if (strpos($pdf_url_or_path, 'http') === 0 && $same_host) {
+				$response = wp_safe_remote_get($pdf_url_or_path, array('timeout' => 15));
+				$body     = is_wp_error($response) ? '' : wp_remote_retrieve_body($response);
+				if ($body !== '') {
+					$temp_pdf = wp_tempnam('yeepdf-');
+					if ($temp_pdf && file_put_contents($temp_pdf, $body) !== false) { //phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+						$pdf_path = $temp_pdf;
+					}
 				}
 			}
 		}
