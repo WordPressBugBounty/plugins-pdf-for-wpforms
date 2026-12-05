@@ -2,8 +2,8 @@
 Contributors: addonsorg
 Tags: form pdf, WPForms pdf,contact form pdf, pdf contact form, pdf WPForms
 Requires at least: 2.0
-Tested up to: 7.1
-Stable tag: 7.2.1
+Tested up to: 7.2
+Stable tag: 7.2.2
 Requires PHP: 7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -173,6 +173,10 @@ Yes. You can generate multiple PDF documents from a single WPForms submission us
 Document include in plugin
 
 == Changelog ==
+= 7.2.2 =
+- Updated: mPDF library to 8.3.2 (PHP 8.4 and 8.5 support, upstream bug fixes).
+- Security: Fixed a stored cross-site scripting issue in the template builder. PDF templates can now only be created and edited by users who can edit other users' posts (Editor, Shop Manager, Administrator) instead of Contributors, template data is sanitized on save (event-handler attributes removed, block types limited to slugs, HTML limited to post HTML for users without unfiltered_html), and the builder escapes template values before rendering them.
+- Security: template reset and HTML export requests now check that the user can edit that template.
 = 7.2.1 =
 - Security: Fixed an unauthenticated PHP object injection that let a form submitter delete arbitrary files on the server (e.g. wp-config.php) through the generated PDF. Submitted field values can no longer re-materialise into mPDF object markup or live HTML, and mPDF's internal object unserialization is restricted so no injected class can be instantiated (same hardening as PDF Invoice for WooCommerce 7.2.1).
 - Security: The [yeepdf_images] shortcode now escapes the image URL and only accepts a numeric or "auto" size, so a submitted value cannot break out of the <img> tag.

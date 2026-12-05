@@ -565,8 +565,32 @@
       return str;
     }
     // Drop emlement and load builder -> show data builder  
+    // Security: helpers for template data that is put into HTML strings / attributes.
+    $.yeepdf_esc_html = function (v) {
+      return String(v === undefined || v === null ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    };
+    $.yeepdf_is_event_attr = function (name) {
+      return /^[\s\x00-\x20]*on/i.test(String(name));
+    };
+    $.yeepdf_safe_url = function (v) {
+      v = String(v === undefined || v === null ? '' : v);
+      return /^[\s\x00-\x20]*(javascript|vbscript|data):/i.test(v) ? '' : v;
+    };
+    $.yeepdf_safe_attrs = function (attrs) {
+      var out = {};
+      if (attrs && typeof attrs === 'object') {
+        $.each(attrs, function (k, v) {
+          if (!$.yeepdf_is_event_attr(k)) {
+            out[k] = v;
+          }
+        });
+      }
+      return out;
+    };
     $.yeepdf_load_type = function (type, elements, save_html = false) {
-      if (type in wp_builder_pdf["block"]) {
+      if (typeof type === 'string' && Object.prototype.hasOwnProperty.call(wp_builder_pdf["block"], type)) {
         var html = $(wp_builder_pdf["block"][type]["builder"]);
       } else {
         var html = $(wp_builder_pdf["block"]["text"]["builder"]);
@@ -587,6 +611,9 @@
         $.each(inner_attr, function (key, value) {
           var check_type_img = 0;
           $.each(value, function (k, v) {
+            if ($.yeepdf_is_event_attr(k)) {
+              return;
+            }
             switch (k) {
               case "html_hide_table":
                 if (v != "") {
@@ -616,6 +643,7 @@
                 html.find(key).html(v_hide);
                 break;
               case "data-src":
+                v = $.yeepdf_safe_url(v);
                 html.find(key).attr("src", v);
                 html.find(key).attr(k, v);
                 break;
@@ -623,7 +651,7 @@
                 var menu_main = "";
                 var width = 100 / _.size(v);
                 $.each(v, function (menu_key, menu) {
-                  menu_main += '<td style="width:' + width + '%" align="center" valign="top"><a style="color:' + menu.color + ';background-color:' + menu.background + ';" target="_blank" href="' + menu.href + '">' + menu.text + '</a></td>';
+                  menu_main += '<td style="width:' + width + '%" align="center" valign="top"><a style="color:' + $.yeepdf_esc_html(menu.color) + ';background-color:' + $.yeepdf_esc_html(menu.background) + ';" target="_blank" href="' + $.yeepdf_esc_html($.yeepdf_safe_url(menu.href)) + '">' + $.yeepdf_esc_html(menu.text) + '</a></td>';
                 })
                 html.find("tr").html(menu_main);
                 $.each(inner_style, function (key, value) {
@@ -636,7 +664,7 @@
                 let option_main = "";
                 if (Array.isArray(v)) {
                   $.each(v, function (option_key, options) {
-                    option_main += '<option value="' + options.value + '">' + options.text + '</option>';
+                    option_main += '<option value="' + $.yeepdf_esc_html(options.value) + '">' + $.yeepdf_esc_html(options.text) + '</option>';
                   })
                 }
                 html.find("select").html(option_main);
@@ -645,7 +673,7 @@
                 let input_checkbox = "";
                 if (Array.isArray(v)) {
                   $.each(v, function (option_key, options) {
-                    input_checkbox += ' <input  type="checkbox" value="' + options.value + '"/> ' + options.text;
+                    input_checkbox += ' <input  type="checkbox" value="' + $.yeepdf_esc_html(options.value) + '"/> ' + $.yeepdf_esc_html(options.text);
                   })
                 }
                 html.find(key).html(input_checkbox);
@@ -654,7 +682,7 @@
                 let input_radio = "";
                 if (Array.isArray(v)) {
                   $.each(v, function (option_key, options) {
-                    input_radio += ' <input  type="radio" value="' + options.value + '"/> ' + options.text;
+                    input_radio += ' <input  type="radio" value="' + $.yeepdf_esc_html(options.value) + '"/> ' + $.yeepdf_esc_html(options.text);
                   })
                 }
                 html.find(key).html(input_radio);

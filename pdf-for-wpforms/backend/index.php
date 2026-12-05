@@ -401,7 +401,7 @@ class Yeepdf_Settings_Builder_PDF_Backend
         }
         $add_libs = apply_filters("yeepdf_add_libs", $add_libs);
         if ($add_libs) {
-            $ver = "7.0.0";
+            $ver = "7.2.2";
             //$ver = time();
             wp_enqueue_script('jquery');
             wp_enqueue_style('yeepdf-font', YEEPDF_CREATOR_BUILDER_URL . "backend/css/pdfcreator.css", array(), $ver);
@@ -563,6 +563,20 @@ class Yeepdf_Settings_Builder_PDF_Backend
                     'singular_name' => esc_html__('yeepdfs', 'pdf-for-woocommerce') //phpcs:ignore WordPress.WP.I18n.TextDomainMismatch
                 ),
                 'public' => false,
+                // Security: templates are HTML that is rendered in the admin builder, so only
+                // users who can edit other people's posts (Editor, Shop Manager, Admin) may
+                // create or edit them. With the default 'post' caps a Contributor could save
+                // a template whose markup runs in an Administrator's session (stored XSS).
+                'capability_type' => 'post',
+                'map_meta_cap' => true,
+                'capabilities' => array(
+                    'create_posts' => 'edit_others_posts',
+                    'edit_posts' => 'edit_others_posts',
+                    'edit_published_posts' => 'edit_others_posts',
+                    'publish_posts' => 'edit_others_posts',
+                    'delete_posts' => 'edit_others_posts',
+                    'delete_published_posts' => 'edit_others_posts',
+                ),
                 'has_archive' => true,
                 'supports'    => array('title'),
                 'show_in_menu' => true,
@@ -575,6 +589,49 @@ class Yeepdf_Settings_Builder_PDF_Backend
                 'query_var' => false
             )
         );
+    }
+    /**
+     * Security: drop event-handler keys (onclick, onmouseover, ...) and keep row/element
+     * "type" values to a slug. The builder JS puts "type" into an HTML string and passes
+     * attribute maps to jQuery .attr(), so both would otherwise allow script injection.
+     */
+    public static function harden_template_key($key)
+    {
+        return is_string($key) && preg_match('/^[\s\x00-\x20]*on/i', $key) ? false : true;
+    }
+    public static function harden_template_type($value)
+    {
+        return preg_replace('/[^A-Za-z0-9_-]/', '', (string) $value);
+    }
+    public static function sanitize_template_data($data, $allow_html = true)
+    {
+        $html_keys = array('html', 'html_hide', 'html_not_change', 'builder_table', 'text', 'html_ajax');
+        $url_keys = array('href', 'src', 'data-src');
+        $clean = array();
+        foreach ((array) $data as $key => $value) {
+            if (!self::harden_template_key($key)) {
+                continue;
+            }
+            if (!is_int($key) && !$allow_html) {
+                $key = sanitize_text_field((string) $key);
+            }
+            if (is_array($value)) {
+                $clean[$key] = self::sanitize_template_data($value, $allow_html);
+            } elseif (is_string($value)) {
+                if ($key === 'type') {
+                    $clean[$key] = self::harden_template_type($value);
+                } elseif ($allow_html) {
+                    $clean[$key] = $value;
+                } elseif (in_array($key, $url_keys, true)) {
+                    $clean[$key] = esc_url_raw($value);
+                } else {
+                    $clean[$key] = in_array($key, $html_keys, true) ? wp_kses_post($value) : sanitize_text_field($value);
+                }
+            } elseif (is_scalar($value) || is_null($value)) {
+                $clean[$key] = $value;
+            }
+        }
+        return $clean;
     }
     function yeepdf_allow_custom_css($styles)
     {
@@ -659,10 +716,16 @@ class Yeepdf_Settings_Builder_PDF_Backend
                 $decoded = json_decode($raw, true);
                 // Only accept valid JSON (array/object). Reject scalars and invalid JSON.
                 if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
-                    //add_filter('safe_style_css', array($this, 'yeepdf_allow_custom_css'));
-                    //$clean_data = map_deep($decoded, 'wp_kses_post');
-                    $clean_data = $decoded;
-                    //remove_filter('safe_style_css', array($this, 'yeepdf_allow_custom_css'));
+                    // Security: users without unfiltered_html get their markup limited to post HTML;
+                    // event-handler keys and unsafe "type" values are removed for everyone.
+                    $allow_html = current_user_can('unfiltered_html');
+                    if (!$allow_html) {
+                        add_filter('safe_style_css', array($this, 'yeepdf_allow_custom_css'));
+                    }
+                    $clean_data = self::sanitize_template_data($decoded, $allow_html);
+                    if (!$allow_html) {
+                        remove_filter('safe_style_css', array($this, 'yeepdf_allow_custom_css'));
+                    }
                     update_post_meta($post_id, 'data_email', $clean_data);
                 } else {
                 }

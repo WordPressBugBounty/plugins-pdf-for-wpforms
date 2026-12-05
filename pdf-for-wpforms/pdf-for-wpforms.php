@@ -4,7 +4,7 @@
  * Plugin Name: PDF for WPForms + Drag and Drop Template Builder
  * Description:  WPForms PDF Customizer is a helpful tool that helps you build and customize the PDF Templates for WPforms.
  * Plugin URI: https://add-ons.org/plugin/wpforms-pdf-generator-attachment/
- * Version: 7.2.1
+ * Version: 7.2.2
  * Author: add-ons.org
  * Author URI: https://add-ons.org/
  * Text Domain: pdf-for-wpforms

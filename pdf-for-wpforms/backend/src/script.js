@@ -23,13 +23,14 @@
         for (let index_row in datas['rows']) {
           var row_style = datas['rows'][index_row].style;
           var row_columns = datas['rows'][index_row].columns;
-          var row_type = datas['rows'][index_row].type;
+          // Security: type goes into an HTML string below, keep it to a slug.
+          var row_type = String(datas['rows'][index_row].type || '').replace(/[^A-Za-z0-9_-]/g, '');
           var row_attr = datas['rows'][index_row].attr;
           var row_condition = datas['rows'][index_row].condition;
           var row = $('<div class="builder-row-container builder__item"></div>');
           var inner_row = $('<div data-type="' + row_type + '" class="builder-row-container-row builder-row-container-' + row_type + '"></div>');
           inner_row.css(row_style);
-          inner_row.attr(row_attr);
+          inner_row.attr($.yeepdf_safe_attrs(row_attr));
           inner_row.attr("data-condition", row_condition);
           inner_row.appendTo(row);
           var i = 0;

@@ -61,8 +61,10 @@ class Yeepdf_Ajax
 
 		check_ajax_referer('_yeepdf_check_nonce', '_nonce');
 		if (isset($_POST["id"])) {
-			$post_id = sanitize_text_field(wp_unslash($_POST['id']));
-			update_post_meta($post_id, 'data_email', '');
+			$post_id = (int) $_POST['id'];
+			if ($post_id > 0 && get_post_type($post_id) === 'yeepdf' && current_user_can('edit_post', $post_id)) {
+				update_post_meta($post_id, 'data_email', '');
+			}
 		}
 		die();
 	}
@@ -70,8 +72,10 @@ class Yeepdf_Ajax
 	{
 		if (isset($_GET["pdf_reset"])) {
 			if (isset($_GET['_wpnonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['_wpnonce'])), 'pdf_reset')) { //phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				$post_id = isset($_GET['post']) ? sanitize_text_field(wp_unslash($_GET['post'])) : '';
-				update_post_meta($post_id, 'data_email', '');
+				$post_id = isset($_GET['post']) ? (int) $_GET['post'] : 0;
+				if ($post_id > 0 && get_post_type($post_id) === 'yeepdf' && current_user_can('edit_post', $post_id)) {
+					update_post_meta($post_id, 'data_email', '');
+				}
 			}
 		}
 	}
@@ -83,7 +87,11 @@ class Yeepdf_Ajax
 	{
 		check_ajax_referer('_yeepdf_check_nonce', '_nonce');
 		if (isset($_POST["id"])) {
-			$post_id = sanitize_text_field(wp_unslash($_POST['id']));
+			$post_id = (int) $_POST['id'];
+			// Security: only someone who can edit this template may render it.
+			if ($post_id <= 0 || get_post_type($post_id) !== 'yeepdf' || !current_user_can('edit_post', $post_id)) {
+				wp_die('', '', array('response' => 403));
+			}
 			$id = get_post_meta($post_id, 'data_email_email', true);
 			include YEEPDF_CREATOR_BUILDER_PATH . "pdf-templates/header.php";
 			echo do_shortcode($id);
